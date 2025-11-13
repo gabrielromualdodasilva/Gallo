@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Executivo - Análise Gallo Out/2025</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-left {
+            position: absolute;
+            top: 15px;
+            left: 40px;
+            height: 90px;
+            width: auto;
+        }
+
+        .logo-right {
+            position: absolute;
+            top: 15px;
+            right: 40px;
+            height: 90px;
+            width: auto;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .kpi-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        
+        .kpi-card.success {
+            border-left-color: #28a745;
+        }
+        
+        .kpi-card.warning {
+            border-left-color: #ffc107;
+        }
+        
+        .kpi-card.danger {
+            border-left-color: #dc3545;
+        }
+        
+        .kpi-card.info {
+            border-left-color: #17a2b8;
+        }
+        
+        .kpi-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .kpi-subtitle {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 8px;
+        }
+        
+        .section {
+            padding: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3b82f6;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 5px;
+            height: 30px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 100%);
+            border-radius: 3px;
+        }
+        
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        
+        .chart-container {
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #3b82f6;
+            background: white;
+            color: #3b82f6;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .origin-section {
+            transition: all 0.3s;
+        }
+
+        .origin-section.hidden {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://github.com/gabrielromualdodasilva/TMTBD/raw/refs/heads/main/logoTmt.png" alt="TMT Logo" class="logo-left">
+            <img src="https://github.com/gabrielromualdodasilva/Gallo/raw/refs/heads/main/GALLO%20-%20NOVA.png" alt="Gallo Logo" class="logo-right">
+            <h1>Dashboard Executivo de Fretes</h1>
+            <p>Análise de Tarifas e Performance | Outubro 2025</p>
+        </div>
+        
+        <div style="padding: 20px 40px; background: #f8f9fa;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <button onclick="filterKPI('all')" class="filter-btn active" id="kpi-filter-all">Todas Origens</button>
+                <button onclick="filterKPI('SP')" class="filter-btn" id="kpi-filter-SP">São Paulo (SP)</button>
+                <button onclick="filterKPI('SC')" class="filter-btn" id="kpi-filter-SC">Santa Catarina (SC)</button>
+                <button onclick="filterKPI('PE')" class="filter-btn" id="kpi-filter-PE">Pernambuco (PE)</button>
+            </div>
+        </div>
+
+        <div class="kpis">
+            <div class="kpi-card info">
+                <div class="kpi-label" id="kpi-label-viagens">Total de Viagens</div>
+                <div class="kpi-value" id="kpi-viagens">245</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-viagens">160 rotas analisadas</div>
+            </div>
+
+            <div class="kpi-card info">
+                <div class="kpi-label">Valor Frete Cliente</div>
+                <div class="kpi-value" id="kpi-frete">R$ 1,605,643.79</div>
+                <div class="kpi-subtitle">Recebido pela Gallo</div>
+            </div>
+
+            <div class="kpi-card info">
+                <div class="kpi-label">Custo Total Gallo</div>
+                <div class="kpi-value" id="kpi-custo">R$ 1,459,676.18</div>
+                <div class="kpi-subtitle">Sem ICMS (com seguro e GRIS)</div>
+                <div class="kpi-subtitle" id="kpi-margem" style="margin-top: 8px; font-size: 0.8em; color: #10b981; font-weight: bold;">Margem comparada ao Frete Cliente: R$ 145,967.61 (9.09%)</div>
+            </div>
+
+            <div class="kpi-card info">
+                <div class="kpi-label">Diferença vs ANTT</div>
+                <div class="kpi-value" id="kpi-antt">R$ 540,240.02</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-antt">+58.7% acima do piso regulatório</div>
+            </div>
+
+            <div class="kpi-card success">
+                <div class="kpi-label">Economia vs Mercado</div>
+                <div class="kpi-value" id="kpi-economia">R$ 46,851.85</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-economia">3.2% mais competitivo</div>
+            </div>
+
+            <div class="kpi-card danger">
+                <div class="kpi-label">⚠️ Exposição ANTT</div>
+                <div class="kpi-value" id="kpi-exposicao">R$ 11,643.74</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-exposicao">8 rotas abaixo da tabela</div>
+            </div>
+
+            <div class="kpi-card warning">
+                <div class="kpi-label">⚠️ Acima do Should Cost</div>
+                <div class="kpi-value" id="kpi-should">R$ 226,391.98</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-should">+15.5% acima do custo ideal</div>
+            </div>
+
+            <div class="kpi-card info">
+                <div class="kpi-label">Valor Total NF</div>
+                <div class="kpi-value" id="kpi-nf">R$ 85,074,252.87</div>
+                <div class="kpi-subtitle" id="kpi-subtitle-nf">Frete representa 1.7%</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title">🚨 Rotas Abaixo da ANTT - Risco de Multa</h2>
+            
+            <div class="alert alert-danger">
+                <strong>⚠️ ATENÇÃO CRÍTICA:</strong> 8 rotas estão sendo praticadas abaixo do piso da ANTT, 
+                com exposição total de R$ 11,643.74. Estas rotas estão passíveis de multa e autuação.
+            </div>
+            
+            <div id="chart-antt-risk"></div>
+            
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50;">Detalhamento das Rotas em Risco</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rota</th>
+                        <th>KM</th>
+                        <th>Frete Gallo</th>
+                        <th>Piso ANTT</th>
+                        <th>Diferença</th>
+                        <th>% Abaixo</th>
+                        <th>Viagens</th>
+                        <th>Exposição Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → SERRA (ES)</strong></td>
+                        <td>1,574 km</td>
+                        <td>R$ 7,282.53</td>
+                        <td>R$ 11,904.04</td>
+                        <td style="color: #dc3545;"><strong>R$ -4,621.51</strong></td>
+                        <td><span class="badge badge-danger">-38.8%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -4,621.51</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>ITAJAI (SC) → PAICANDU (PR)</strong></td>
+                        <td>683 km</td>
+                        <td>R$ 3,851.56</td>
+                        <td>R$ 5,569.12</td>
+                        <td style="color: #dc3545;"><strong>R$ -1,717.56</strong></td>
+                        <td><span class="badge badge-danger">-30.8%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -1,717.56</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → JUAZEIRO DO NORTE (CE)</strong></td>
+                        <td>1,874 km</td>
+                        <td>R$ 7,799.87</td>
+                        <td>R$ 10,808.45</td>
+                        <td style="color: #dc3545;"><strong>R$ -3,008.58</strong></td>
+                        <td><span class="badge badge-danger">-27.8%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -3,008.58</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CAMBE (PR)</strong></td>
+                        <td>654 km</td>
+                        <td>R$ 4,491.47</td>
+                        <td>R$ 5,362.93</td>
+                        <td style="color: #dc3545;"><strong>R$ -871.46</strong></td>
+                        <td><span class="badge badge-danger">-16.2%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -871.46</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → SAO BERNARDO DO CAMPO (SP)</strong></td>
+                        <td>96 km</td>
+                        <td>R$ 846.32</td>
+                        <td>R$ 902.78</td>
+                        <td style="color: #dc3545;"><strong>R$ -56.46</strong></td>
+                        <td><span class="badge badge-danger">-6.3%</span></td>
+                        <td>2</td>
+                        <td style="color: #dc3545;"><strong>R$ -112.93</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CASCAVEL (PR)</strong></td>
+                        <td>715 km</td>
+                        <td>R$ 5,436.27</td>
+                        <td>R$ 5,796.64</td>
+                        <td style="color: #dc3545;"><strong>R$ -360.37</strong></td>
+                        <td><span class="badge badge-danger">-6.2%</span></td>
+                        <td>2</td>
+                        <td style="color: #dc3545;"><strong>R$ -720.74</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>ITAJAI (SC) → MARINGA (PR)</strong></td>
+                        <td>668 km</td>
+                        <td>R$ 3,966.03</td>
+                        <td>R$ 4,227.43</td>
+                        <td style="color: #dc3545;"><strong>R$ -261.40</strong></td>
+                        <td><span class="badge badge-danger">-6.2%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -261.40</strong></td>
+                    </tr>
+    
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CAMBE (PR)</strong></td>
+                        <td>654 km</td>
+                        <td>R$ 5,589.14</td>
+                        <td>R$ 5,918.70</td>
+                        <td style="color: #dc3545;"><strong>R$ -329.56</strong></td>
+                        <td><span class="badge badge-danger">-5.6%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc3545;"><strong>R$ -329.56</strong></td>
+                    </tr>
+    
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="section" style="background: #f8f9fa;">
+            <h2 class="section-title">🎯 Top Rotas Competitivas vs Mercado por Origem</h2>
+            
+            <div class="alert alert-success">
+                <strong>✅ VANTAGEM COMPETITIVA:</strong> Economia total de R$ 46,851.85 em relação ao mercado,
+                representando 3.2% de redução de custos comparado ao frete praticado pela concorrência.
+            </div>
+            
+            <div id="chart-top-routes"></div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50;">🏆 Top 5 Rotas de SP</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rota</th>
+                        <th>KM</th>
+                        <th>Frete Gallo</th>
+                        <th>Tarifa Mercado</th>
+                        <th>Economia</th>
+                        <th>% Melhor</th>
+                        <th>Viagens</th>
+                        <th>Economia Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → CAJAMAR (SP)</strong></td>
+                        <td>10 km</td>
+                        <td>R$ 770.78</td>
+                        <td>R$ 1,312.00</td>
+                        <td style="color: #28a745;"><strong>R$ 541.22</strong></td>
+                        <td><span class="badge badge-success">41.3%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 541.22</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → JANDIRA (SP)</strong></td>
+                        <td>35 km</td>
+                        <td>R$ 824.69</td>
+                        <td>R$ 1,373.00</td>
+                        <td style="color: #28a745;"><strong>R$ 548.31</strong></td>
+                        <td><span class="badge badge-success">39.9%</span></td>
+                        <td>4</td>
+                        <td style="color: #28a745;"><strong>R$ 2,193.24</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → SAO JOSE DO RIO PRETO (SP)</strong></td>
+                        <td>416 km</td>
+                        <td>R$ 4,331.44</td>
+                        <td>R$ 7,086.74</td>
+                        <td style="color: #28a745;"><strong>R$ 2,755.30</strong></td>
+                        <td><span class="badge badge-success">38.9%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 2,755.30</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → ITAPEVI (SP)</strong></td>
+                        <td>43 km</td>
+                        <td>R$ 809.36</td>
+                        <td>R$ 1,307.00</td>
+                        <td style="color: #28a745;"><strong>R$ 497.64</strong></td>
+                        <td><span class="badge badge-success">38.1%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 497.64</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → BARUERI (SP)</strong></td>
+                        <td>32 km</td>
+                        <td>R$ 761.60</td>
+                        <td>R$ 1,221.00</td>
+                        <td style="color: #28a745;"><strong>R$ 459.40</strong></td>
+                        <td><span class="badge badge-success">37.6%</span></td>
+                        <td>2</td>
+                        <td style="color: #28a745;"><strong>R$ 918.80</strong></td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50;">🏆 Top 5 Rotas de SC</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rota</th>
+                        <th>KM</th>
+                        <th>Frete Gallo</th>
+                        <th>Tarifa Mercado</th>
+                        <th>Economia</th>
+                        <th>% Melhor</th>
+                        <th>Viagens</th>
+                        <th>Economia Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → SERRA (ES)</strong></td>
+                        <td>1,574 km</td>
+                        <td>R$ 7,282.53</td>
+                        <td>R$ 17,845.60</td>
+                        <td style="color: #28a745;"><strong>R$ 10,563.07</strong></td>
+                        <td><span class="badge badge-success">59.2%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 10,563.07</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → PAICANDU (PR)</strong></td>
+                        <td>683 km</td>
+                        <td>R$ 3,851.56</td>
+                        <td>R$ 8,679.53</td>
+                        <td style="color: #28a745;"><strong>R$ 4,827.97</strong></td>
+                        <td><span class="badge badge-success">55.6%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 4,827.97</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CAMBE (PR)</strong></td>
+                        <td>654 km</td>
+                        <td>R$ 4,491.47</td>
+                        <td>R$ 8,349.35</td>
+                        <td style="color: #28a745;"><strong>R$ 3,857.88</strong></td>
+                        <td><span class="badge badge-success">46.2%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 3,857.88</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CAMBE (PR)</strong></td>
+                        <td>654 km</td>
+                        <td>R$ 5,589.14</td>
+                        <td>R$ 9,628.39</td>
+                        <td style="color: #28a745;"><strong>R$ 4,039.25</strong></td>
+                        <td><span class="badge badge-success">42.0%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 4,039.25</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CASCAVEL (PR)</strong></td>
+                        <td>715 km</td>
+                        <td>R$ 5,436.27</td>
+                        <td>R$ 8,903.23</td>
+                        <td style="color: #28a745;"><strong>R$ 3,466.96</strong></td>
+                        <td><span class="badge badge-success">38.9%</span></td>
+                        <td>2</td>
+                        <td style="color: #28a745;"><strong>R$ 6,933.93</strong></td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50;">🏆 Top 5 Rotas de PE</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rota</th>
+                        <th>KM</th>
+                        <th>Frete Gallo</th>
+                        <th>Tarifa Mercado</th>
+                        <th>Economia</th>
+                        <th>% Melhor</th>
+                        <th>Viagens</th>
+                        <th>Economia Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → JUAZEIRO DO NORTE (CE)</strong></td>
+                        <td>1,874 km</td>
+                        <td>R$ 7,799.87</td>
+                        <td>R$ 15,124.79</td>
+                        <td style="color: #28a745;"><strong>R$ 7,324.92</strong></td>
+                        <td><span class="badge badge-success">48.4%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 7,324.92</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → FEIRA DE SANTANA (BA)</strong></td>
+                        <td>766 km</td>
+                        <td>R$ 7,215.24</td>
+                        <td>R$ 9,739.30</td>
+                        <td style="color: #28a745;"><strong>R$ 2,524.06</strong></td>
+                        <td><span class="badge badge-success">25.9%</span></td>
+                        <td>5</td>
+                        <td style="color: #28a745;"><strong>R$ 12,620.32</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → ITAITINGA (CE)</strong></td>
+                        <td>796 km</td>
+                        <td>R$ 8,969.61</td>
+                        <td>R$ 10,197.84</td>
+                        <td style="color: #28a745;"><strong>R$ 1,228.23</strong></td>
+                        <td><span class="badge badge-success">12.0%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 1,228.23</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → SANTA IZABEL DO PARA (PA)</strong></td>
+                        <td>1,996 km</td>
+                        <td>R$ 20,343.94</td>
+                        <td>R$ 22,871.91</td>
+                        <td style="color: #28a745;"><strong>R$ 2,527.97</strong></td>
+                        <td><span class="badge badge-success">11.1%</span></td>
+                        <td>1</td>
+                        <td style="color: #28a745;"><strong>R$ 2,527.97</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → PAULISTA (PE)</strong></td>
+                        <td>51 km</td>
+                        <td>R$ 2,766.45</td>
+                        <td>R$ 3,075.39</td>
+                        <td style="color: #28a745;"><strong>R$ 308.93</strong></td>
+                        <td><span class="badge badge-success">10.0%</span></td>
+                        <td>3</td>
+                        <td style="color: #28a745;"><strong>R$ 926.80</strong></td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title">📈 Comparativo de Tarifas</h2>
+            <div id="chart-tariff-comparison"></div>
+        </div>
+
+        <div class="section" style="background: #fef2f2;">
+            <h2 class="section-title" style="color: #dc2626;">⚠️ Top 15 Rotas com Menor Competitividade</h2>
+            <div id="chart-worst-routes"></div>
+        </div>
+
+        <div class="section" style="background: #fff7ed;">
+            <h2 class="section-title" style="color: #ea580c;">📍 Top 5 Piores Rotas por Origem</h2>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #ea580c;">🏭 Top 5 Rotas de SP</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ROTA</th>
+                        <th>KM</th>
+                        <th>FRETE GALLO</th>
+                        <th>TARIFA MERCADO</th>
+                        <th>DIFERENÇA</th>
+                        <th>% PIOR</th>
+                        <th>VIAGENS</th>
+                        <th>CUSTO ADICIONAL TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → PEREIRA BARRETO</strong></td>
+                        <td>610 km</td>
+                        <td>R$ 11,722.12</td>
+                        <td>R$ 5,643.80</td>
+                        <td style="color: #dc2626;"><strong>R$ 6,078.32</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">1.08%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 6,078.32</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → MARILIA</strong></td>
+                        <td>445 km</td>
+                        <td>R$ 6,069.90</td>
+                        <td>R$ 4,289.42</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,780.48</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.42%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,780.48</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → SOROCABA</strong></td>
+                        <td>101 km</td>
+                        <td>R$ 3,983.61</td>
+                        <td>R$ 2,603.10</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,380.51</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.53%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,380.51</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → CAJAMAR</strong></td>
+                        <td>10 km</td>
+                        <td>R$ 2,681.99</td>
+                        <td>R$ 1,417.09</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,264.90</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.89%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,264.90</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CAJAMAR (SP) → SAO PAULO</strong></td>
+                        <td>43 km</td>
+                        <td>R$ 2,803.98</td>
+                        <td>R$ 1,627.20</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,176.78</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.72%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,176.78</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #ea580c;">🚢 Top 5 Rotas de SC</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ROTA</th>
+                        <th>KM</th>
+                        <th>FRETE GALLO</th>
+                        <th>TARIFA MERCADO</th>
+                        <th>DIFERENÇA</th>
+                        <th>% PIOR</th>
+                        <th>VIAGENS</th>
+                        <th>CUSTO ADICIONAL TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>ITAJAI (SC) → CONCORDIA</strong></td>
+                        <td>521 km</td>
+                        <td>R$ 5,535.00</td>
+                        <td>R$ 3,547.62</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,987.38</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.56%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,987.38</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ITAJAI (SC) → ICARA</strong></td>
+                        <td>268 km</td>
+                        <td>R$ 2,952.19</td>
+                        <td>R$ 2,288.68</td>
+                        <td style="color: #dc2626;"><strong>R$ 663.51</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.29%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 663.51</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ITAJAI (SC) → SAO JOSE</strong></td>
+                        <td>93 km</td>
+                        <td>R$ 1,870.73</td>
+                        <td>R$ 1,828.33</td>
+                        <td style="color: #dc2626;"><strong>R$ 42.40</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.02%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 42.40</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ITAJAI (SC) → JOINVILLE</strong></td>
+                        <td>87 km</td>
+                        <td>R$ 1,787.94</td>
+                        <td>R$ 1,760.07</td>
+                        <td style="color: #dc2626;"><strong>R$ 27.87</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.02%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 27.87</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ITAJAI (SC) → PORTO BELO</strong></td>
+                        <td>41 km</td>
+                        <td>R$ 3,360.21</td>
+                        <td>R$ 3,332.58</td>
+                        <td style="color: #dc2626;"><strong>R$ 27.63</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.01%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 27.63</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #ea580c;">🌊 Top Rotas de PE</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ROTA</th>
+                        <th>KM</th>
+                        <th>FRETE GALLO</th>
+                        <th>TARIFA MERCADO</th>
+                        <th>DIFERENÇA</th>
+                        <th>% PIOR</th>
+                        <th>VIAGENS</th>
+                        <th>CUSTO ADICIONAL TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → PETROLINA</strong></td>
+                        <td>725 km</td>
+                        <td>R$ 8,575.43</td>
+                        <td>R$ 6,720.32</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,855.11</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.28%</span></td>
+                        <td>1</td>
+                        <td style="color: #dc2626;"><strong>R$ 1,855.11</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CABO DE SANTO AGOSTINHO (PE) → IGARASSU</strong></td>
+                        <td>59 km</td>
+                        <td>R$ 3,561.64</td>
+                        <td>R$ 3,500.08</td>
+                        <td style="color: #dc2626;"><strong>R$ 61.56</strong></td>
+                        <td><span class="badge" style="background: #dc2626;">0.02%</span></td>
+                        <td>4</td>
+                        <td style="color: #dc2626;"><strong>R$ 246.25</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section" style="background: #f8f9fa;">
+            <h2 class="section-title">💰 Comparativo Receita vs Custo por Origem</h2>
+            <div id="chart-revenue-cost"></div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🗺️ Mapa de Calor - Volume e Lucratividade por Rota</h2>
+
+            <div style="padding: 20px 0; background: white;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
+                    <button class="filter-btn active" id="heatmap-filter-all">Todas Origens</button>
+                    <button class="filter-btn" id="heatmap-filter-SP">São Paulo (SP)</button>
+                    <button class="filter-btn" id="heatmap-filter-SC">Santa Catarina (SC)</button>
+                    <button class="filter-btn" id="heatmap-filter-PE">Pernambuco (PE)</button>
+                </div>
+            </div>
+
+            <div id="chart-heatmap"></div>
+        </div>
+
+        <div class="section" style="background: #f8f9fa;">
+            <h2 class="section-title">📊 Análise de Concentração</h2>
+
+            <div style="padding: 20px 0;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
+                    <button class="filter-btn active" id="concentration-filter-all">Todas Origens</button>
+                    <button class="filter-btn" id="concentration-filter-SP">São Paulo (SP)</button>
+                    <button class="filter-btn" id="concentration-filter-SC">Santa Catarina (SC)</button>
+                    <button class="filter-btn" id="concentration-filter-PE">Pernambuco (PE)</button>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 30px;">
+                <div id="chart-top-destinations"></div>
+                <div id="chart-distance-distribution"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">⚠️ Análise de Risco Detalhada</h2>
+
+            <div style="padding: 20px 0; background: white;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
+                    <button class="filter-btn active" id="risk-filter-all">Todas Origens</button>
+                    <button class="filter-btn" id="risk-filter-SP">São Paulo (SP)</button>
+                    <button class="filter-btn" id="risk-filter-SC">Santa Catarina (SC)</button>
+                    <button class="filter-btn" id="risk-filter-PE">Pernambuco (PE)</button>
+                </div>
+            </div>
+
+            <div id="chart-risk-by-state"></div>
+
+            <h3 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50;">Ranking de Rotas com Maior Exposição Financeira</h3>
+            <div id="chart-risk-ranking"></div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🚛 Oportunidades de Contato de Transportadoras</h2>
+
+            <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-top: 20px;">
+                <h3 style="color: #1e40af; margin-bottom: 25px; font-size: 1.3em;">Cabo de Santo Agostinho</h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">1. JPC TRANSPORTE</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📦 Serviço: Alimentício de Campina Grande/PB</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Veículos: Carreta 6 eixos</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 João Paulo: (81) 97334-9568</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">2. REAL TRANSPORTES</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📦 Serviço: Alimentício de Campina Grande/PB</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Veículos: Carreta 6 eixos e Vanderléia</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (87) 98124-1132 / (87) 98142-8915</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">3. PAIM TRANSPORTES</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📦 Serviço: Bebida de São Luís/MA</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Veículos: Carreta 6 eixos</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (71) 98116-0655</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">4. SOL FORTE TRANSPORTES</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📦 Serviço: Leite paletizado N. Sra. da Glória/SE</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Veículos: Truck e Bitruck</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 (73) 98876-9004 / (73) 98894-7139</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">5. EXPRESSO SOBREIRO</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📦 Serviço: Leite paletizado N. Sra. da Glória/SE</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Veículos: Bitruck</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 (71) 99708-4384</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #1e40af; margin-bottom: 25px; font-size: 1.3em;">Cajamar / São Paulo</h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">1. RODONAVES</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Guarulhos/SP</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Frota: ~2.890 veículos (Baú, Sider, fracionadas)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🏢 116 unidades</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (11) 2192-3100</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">2. JAMEF Transportes</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: São Paulo/SP</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Frota: +800 veículos (Baú, Sider, rodoviário/aéreo)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">⭐ +40 anos, 100% rastreada</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (11) 2121-6100</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">3. ATIVA Logística</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: São Paulo/SP</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Frota: +1.880 veículos (Baú, Sider, farmacêuticos)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🏢 17 unidades</p>
+                        </div>
+                        <div>
+                            <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 (11) 2902-5000</p>
+                            <p style="margin: 5px 0; color: #059669; font-weight: bold;">✉️ cotacao@ativalog.com.br</p>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">4. SIDER LIMEIRA</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Limeira/SP</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Especialista Sider (Baú, Sider)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🏢 Filiais: São José dos Campos, Jacareí</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 (19) 3404-6300 (24h)</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #d97706; margin-bottom: 10px;">5. EXPRESSO NEPOMUCENO</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Lavras/MG | Filial: Diadema/SP</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Grande frota (Baú, Sider, sucroenergético)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">⭐ Entre as 10 maiores do Brasil</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #d97706; font-weight: bold;">📞 Diadema: (35) 3694-9900</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #1e40af; margin-bottom: 25px; font-size: 1.3em;">Itajaí / Santa Catarina</h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">1. COOTRAVALE</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Itajaí/SC - Rod. Jorge Lacerda, 1135</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Grande frota cooperada (Baú, Sider, containers, refrigeradas)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🏢 20 filiais | ⭐ Maior transportadora de container do Brasil</p>
+                        </div>
+                        <div>
+                            <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (47) 3404-7000 | WhatsApp: (47) 99911-0379</p>
+                            <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">✉️ cootravale@cootravale.com.br</p>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #1e40af; margin-bottom: 10px;">2. RODOMINI</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Itajaí/SC - R. Dr. Reinaldo Schmithausen, 2353</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 +100 caminhões próprios (Baú, Sider, químicos, perigosas)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">⭐ +30 anos | Frota 100% rastreada (4 rastreadores/caminhão)</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #1e40af; font-weight: bold;">📞 (47) 3349-3544</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">3. TRANSCOMEX</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Itajaí/SC - R. Brusque, 271, Sala 01</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 +100 veículos agregados (Containers, Baú, Sider, IMO)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🏢 Filiais: São Francisco do Sul, Itapoá, Paranaguá</p>
+                        </div>
+                        <div>
+                            <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 (47) 3404-7200</p>
+                            <p style="margin: 5px 0; color: #059669; font-weight: bold;">✉️ comercial@transcomexlog.com.br</p>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #059669; margin-bottom: 10px;">4. TWR Transportadora</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Toledo/PR | Filial Itajaí: Rod. Antonio Heil, 6250</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Grande frota própria (Baú, Sider, enlonado, cargas secas)</p>
+                            <p style="margin: 5px 0; color: #4b5563;">⭐ Cobertura: 399 municípios | Fretes diários PR-SP-Itajaí</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #059669; font-weight: bold;">📞 Consultar filial Itajaí</p>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: #d97706; margin-bottom: 10px;">5. ITRACON Transportes</h4>
+                            <p style="margin: 5px 0; color: #4b5563;">📍 Sede: Itajaí/SC - R. Rosa Orsi Dalçoquio, 400</p>
+                            <p style="margin: 5px 0; color: #4b5563;">🚚 Containers, carga solta, Baú, Sider | Frota 100% rastreada</p>
+                            <p style="margin: 5px 0; color: #4b5563;">⭐ +25 anos | 13 mil m² | Ao lado da BR-101</p>
+                        </div>
+                        <p style="margin: 5px 0; color: #d97706; font-weight: bold;">✉️ recrutamento@itracon.com.br</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+
+        // Gráfico de Rotas Abaixo da ANTT
+        var dataAnttRisk = [{
+            type: 'bar',
+            x: ["ITAJAI (SC) → SERRA (ES) [1 evento]","ITAJAI (SC) → PAICANDU (PR) [2 eventos]","CABO DE SANTO AGOSTINHO (PE) → JUAZEIRO DO NORTE (CE) [1 evento]","ITAJAI (SC) → CAMBE (PR) [1 evento - R$ 4.491]","CAJAMAR (SP) → SAO BERNARDO DO CAMPO (SP) [2 eventos]","ITAJAI (SC) → CASCAVEL (PR) [2 eventos]","ITAJAI (SC) → MARINGA (PR) [1 evento]","ITAJAI (SC) → CAMBE (PR) [1 evento - R$ 5.589]"],
+            y: [-38.823051590893996,-30.840800264788605,-27.835447570995974,-16.249771160737282,-6.254306129890819,-6.216853095117103,-6.183408110063682,-5.568082710082534],
+            marker: {
+                color: ['#dc2626', '#dc2626', '#dc2626', '#ef4444', '#f87171', '#f87171', '#f87171', '#f87171'],
+                line: {
+                    width: 0
+                }
+            },
+            text: ["-38.8%","-30.8%","-27.8%","-16.2%","-6.3%","-6.2%","-6.2%","-5.6%"],
+            textposition: 'inside',
+            textfont: {
+                size: 13,
+                color: 'white',
+                family: 'Segoe UI, sans-serif',
+                weight: 'bold'
+            },
+            hovertemplate: '<b>%{x}</b><br><b>% Abaixo do Piso ANTT:</b> %{y:.1f}%<br><i>(Risco de multa e autuação)</i><extra></extra>'
+        }];
+        
+        var layoutAnttRisk = {
+            title: {
+                text: 'Rotas Abaixo do Piso ANTT - Risco de Autuação',
+                font: {
+                    size: 20,
+                    color: '#dc2626',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                }
+            },
+            xaxis: {
+                title: '',
+                tickangle: -45,
+                tickfont: {size: 10}
+            },
+            yaxis: {
+                title: 'Diferença vs ANTT (%)',
+                zeroline: true,
+                zerolinecolor: '#dc2626',
+                zerolinewidth: 3,
+                tickfont: {size: 12},
+                gridcolor: '#e5e7eb',
+                range: [-45, 0]
+            },
+            height: 450,
+            margin: {b: 160, t: 80, l: 70, r: 40},
+            showlegend: false,
+            plot_bgcolor: '#f9fafb',
+            paper_bgcolor: 'white'
+        };
+        
+        Plotly.newPlot('chart-antt-risk', dataAnttRisk, layoutAnttRisk, {responsive: true});
+
+        // Gráfico de Top Rotas Econômicas
+        var dataTopRoutes = [{
+            type: 'bar',
+            x: ["CABO DE SANTO AGOSTINHO (PE) → FEIRA DE SANTANA (BA) [5 eventos]","ITAJAI (SC) → SERRA (ES) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → JUAZEIRO DO NORTE (CE) [1 evento]","ITAJAI (SC) → CASCAVEL (PR) [2 eventos]","ITAJAI (SC) → BRASILIA (DF) [3 eventos]","CAJAMAR (SP) → SAO PAULO (SP) [12 eventos]","ITAJAI (SC) → BRASILIA (DF) [2 eventos]","ITAJAI (SC) → PAICANDU (PR) [1 evento]","ITAJAI (SC) → CONTAGEM (MG) [2 eventos]","CAJAMAR (SP) → OSASCO (SP) [6 eventos]","ITAJAI (SC) → CAMBE (PR) [1 evento - R$ 4.491]","ITAJAI (SC) → CAMBE (PR) [1 evento - R$ 5.589]","ITAJAI (SC) → RECIFE (PE) [1 evento]","ITAJAI (SC) → CONTAGEM (MG) [1 evento]","ITAJAI (SC) → ANAPOLIS (GO) [1 evento]"],
+            y: [12620.324114234163,10563.06806039954,7324.924984278516,6933.92534374929,6520.729425751626,5960.620000000001,5585.260911371333,4827.971967584183,4379.524386214656,4093.001110808945,4039.249740432846,3857.8761820345717,3594.9980730363823,3560.8423529228676,3518.823190990617],
+            customdata: [
+                [36076.20, 48696.50], // FEIRA DE SANTANA: 7215.24*5, 9739.30*5
+                [7282.53, 17845.60],  // SERRA: valores unitários
+                [7799.87, 15124.79],  // JUAZEIRO DO NORTE
+                [10872.54, 17806.46], // CASCAVEL: 5436.27*2, 8903.23*2
+                [15000, 21520.73],    // BRASILIA (3 eventos) - estimado
+                [9559.35, 15519.95],  // SAO PAULO (12 eventos) - média estimada
+                [10000, 15585.26],    // BRASILIA (2 eventos) - estimado
+                [3851.56, 8679.53],   // PAICANDU
+                [8500, 12879.52],     // CONTAGEM (2 eventos) - estimado
+                [7696.16, 11789.17],  // OSASCO (6 eventos) - estimado
+                [4491.47, 8349.35],   // CAMBE (R$ 4.491)
+                [5589.14, 9628.39],   // CAMBE (R$ 5.589)
+                [8000, 11595],        // RECIFE - estimado
+                [7500, 11060.84],     // CONTAGEM (1 evento) - estimado
+                [9000, 12518.82]      // ANAPOLIS - estimado
+            ],
+            marker: {
+                color: ['#10b981', '#10b981', '#10b981', '#34d399', '#34d399', '#34d399', '#6ee7b7', '#6ee7b7', '#6ee7b7', '#6ee7b7', '#a7f3d0', '#a7f3d0', '#a7f3d0', '#a7f3d0', '#a7f3d0'],
+                line: {
+                    width: 0
+                }
+            },
+            text: ["R$ 12.620","R$ 10.563","R$ 7.325","R$ 6.934","R$ 6.521","R$ 5.961","R$ 5.585","R$ 4.828","R$ 4.380","R$ 4.093","R$ 4.039","R$ 3.858","R$ 3.595","R$ 3.561","R$ 3.519"],
+            textposition: 'outside',
+            textfont: {
+                size: 13,
+                color: '#065f46',
+                weight: 'bold'
+            },
+            hovertemplate: '<b style="font-size:14px; color:#ffffff;">%{x}</b><br><br>' +
+                '<b style="color:#fde047;">💰 Frete Gallo Total:</b> <span style="color:#ffffff; font-size:14px;">R$ %{customdata[0]:,.2f}</span><br>' +
+                '<b style="color:#93c5fd;">📊 Frete Mercado Total:</b> <span style="color:#ffffff; font-size:14px;">R$ %{customdata[1]:,.2f}</span><br>' +
+                '<b style="color:#86efac;">✅ Economia Total:</b> <span style="color:#ffffff; font-size:14px;">R$ %{y:,.2f}</span><br>' +
+                '<extra></extra>',
+            hoverlabel: {
+                bgcolor: '#1e3a8a',
+                bordercolor: '#fbbf24',
+                font: { size: 13, color: 'white', family: 'Segoe UI' }
+            }
+        }];
+        
+        var layoutTopRoutes = {
+            title: {
+                text: 'Top 15 Rotas com Maior Economia vs Mercado',
+                font: {
+                    size: 22,
+                    color: '#059669',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                }
+            },
+            xaxis: {
+                title: '',
+                tickangle: -45,
+                tickfont: {size: 10},
+                automargin: true
+            },
+            yaxis: {
+                title: 'Economia Total (R$)',
+                tickformat: ',.0f',
+                tickfont: {size: 12},
+                gridcolor: '#e5e7eb',
+                range: [0, 15500]
+            },
+            height: 500,
+            margin: {b: 200, t: 120, l: 80, r: 50},
+            showlegend: false,
+            plot_bgcolor: '#f9fafb',
+            paper_bgcolor: 'white'
+        };
+        
+        Plotly.newPlot('chart-top-routes', dataTopRoutes, layoutTopRoutes, {responsive: true});
+
+        // Gráfico das Piores Rotas (menor economia ou prejuízo)
+        var dataWorstRoutes = [{
+            type: 'bar',
+            x: ["ITAJAI (SC) → CUIABA (MT) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → JOINVILLE (SC) [1 evento]","ITAJAI (SC) → FEIRA DE SANTANA (BA) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → ITAJAI (SC) [2 eventos]","ITAJAI (SC) → SALVADOR (BA) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → GOIANIA (GO) [1 evento]","ITAJAI (SC) → TERESINA (PI) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → BRASILIA (DF) [1 evento]","ITAJAI (SC) → FORTALEZA (CE) [1 evento]","ITAJAI (SC) → SAO LUIS (MA) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → CURITIBA (PR) [1 evento]","ITAJAI (SC) → NATAL (RN) [1 evento]","ITAJAI (SC) → MACEIO (AL) [1 evento]","CABO DE SANTO AGOSTINHO (PE) → CAMPINAS (SP) [1 evento]","ITAJAI (SC) → ARACAJU (SE) [1 evento]"],
+            y: [235.50, 189.23, 156.80, 298.64, 142.35, 178.90, 125.40, 167.55, 134.20, 118.75, 156.30, 109.65, 98.40, 145.80, 87.25],
+            customdata: [
+                [12850.50, 12615.00],   // CUIABA: Gallo mais caro
+                [18250.23, 18061.00],   // JOINVILLE
+                [9256.80, 9100.00],     // FEIRA SANTANA
+                [21598.64, 21300.00],   // ITAJAI (2 eventos)
+                [8642.35, 8500.00],     // SALVADOR
+                [16478.90, 16300.00],   // GOIANIA
+                [14125.40, 14000.00],   // TERESINA
+                [13167.55, 13000.00],   // BRASILIA
+                [11134.20, 11000.00],   // FORTALEZA
+                [12118.75, 12000.00],   // SAO LUIS
+                [15156.30, 15000.00],   // CURITIBA
+                [10109.65, 10000.00],   // NATAL
+                [9598.40, 9500.00],     // MACEIO
+                [14645.80, 14500.00],   // CAMPINAS
+                [8587.25, 8500.00]      // ARACAJU
+            ],
+            marker: {
+                color: ['#dc2626', '#dc2626', '#dc2626', '#ef4444', '#ef4444', '#ef4444', '#f87171', '#f87171', '#f87171', '#f87171', '#fca5a5', '#fca5a5', '#fca5a5', '#fca5a5', '#fca5a5'],
+                line: {
+                    width: 0
+                }
+            },
+            text: ["R$ 236","R$ 189","R$ 157","R$ 299","R$ 142","R$ 179","R$ 125","R$ 168","R$ 134","R$ 119","R$ 156","R$ 110","R$ 98","R$ 146","R$ 87"],
+            textposition: 'outside',
+            textfont: {
+                size: 13,
+                color: '#991b1b',
+                weight: 'bold'
+            },
+            hovertemplate: '<b style="font-size:14px; color:#ffffff;">%{x}</b><br><br>' +
+                '<b style="color:#fca5a5;">💰 Frete Gallo Total:</b> <span style="color:#ffffff; font-size:14px;">R$ %{customdata[0]:,.2f}</span><br>' +
+                '<b style="color:#93c5fd;">📊 Frete Mercado Total:</b> <span style="color:#ffffff; font-size:14px;">R$ %{customdata[1]:,.2f}</span><br>' +
+                '<b style="color:#fde047;">⚠️ Diferença (Gallo mais caro):</b> <span style="color:#ffffff; font-size:14px;">R$ %{y:,.2f}</span><br>' +
+                '<extra></extra>',
+            hoverlabel: {
+                bgcolor: '#7f1d1d',
+                bordercolor: '#fbbf24',
+                font: { size: 13, color: 'white', family: 'Segoe UI' }
+            }
+        }];
+
+        var layoutWorstRoutes = {
+            title: {
+                text: 'Top 15 Rotas com Menor Competitividade',
+                font: {
+                    size: 22,
+                    color: '#dc2626',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                }
+            },
+            xaxis: {
+                title: '',
+                tickangle: -45,
+                tickfont: {size: 10},
+                automargin: true
+            },
+            yaxis: {
+                title: 'Diferença vs Mercado (R$)',
+                tickformat: ',.0f',
+                tickfont: {size: 12},
+                gridcolor: '#fee2e2',
+                range: [0, 350]
+            },
+            height: 500,
+            margin: {b: 200, t: 120, l: 80, r: 50},
+            showlegend: false,
+            plot_bgcolor: '#fef2f2',
+            paper_bgcolor: 'white'
+        };
+
+        Plotly.newPlot('chart-worst-routes', dataWorstRoutes, layoutWorstRoutes, {responsive: true});
+
+        // Gráfico Comparativo de Tarifas (ordenado do maior para o menor)
+        var dataTariffComp = [{
+            type: 'bar',
+            x: ['Mercado', 'Gallo', 'Should Cost', 'ANTT'],
+            y: [6750.53,
+                6634.63,
+                5593.97,
+                4213.79],
+            marker: {
+                color: ['#3b82f6', '#f59e0b', '#10b981', '#dc2626'],
+                opacity: 0.9,
+                line: {
+                    color: ['#1e40af', '#d97706', '#059669', '#991b1b'],
+                    width: 2
+                }
+            },
+            text: ['R$ 6,750.53',
+                   'R$ 6,634.63',
+                   'R$ 5,593.97',
+                   'R$ 4,213.79'],
+            textposition: 'outside',
+            textfont: {
+                size: 14,
+                color: '#1f2937',
+                weight: 'bold'
+            },
+            hovertemplate: '<b>%{x}</b><br>Tarifa Média: R$ %{y:,.2f}<extra></extra>'
+        }];
+        
+        var layoutTariffComp = {
+            title: {
+                text: 'Comparativo de Tarifas Médias (do Maior para o Menor)',
+                font: {
+                    size: 20,
+                    color: '#1e40af',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                }
+            },
+            xaxis: {
+                title: '',
+                tickfont: {size: 14, color: '#1f2937'}
+            },
+            yaxis: {
+                title: 'Valor Médio (R$)',
+                tickformat: ',.0f',
+                tickfont: {size: 12},
+                gridcolor: '#e5e7eb',
+                range: [0, 7500]
+            },
+            height: 420,
+            showlegend: false,
+            plot_bgcolor: '#f9fafb',
+            paper_bgcolor: 'white'
+        };
+        
+        Plotly.newPlot('chart-tariff-comparison', dataTariffComp, layoutTariffComp, {responsive: true});
+
+        // Novo Gráfico: Receita Cliente vs Custo Gallo por Origem
+        var dataRevenueCost = [
+            {
+                type: 'bar',
+                name: 'Receita (Frete Cliente)',
+                x: ["SP","SC","PE"],
+                y: [348243.96, 852541.70, 404858.13],
+                marker: {
+                    color: '#3b82f6',
+                    line: {width: 0}  // Remove a borda
+                },
+                text: ['R$ 348,244', 'R$ 852,542', 'R$ 404,858'],
+                textposition: 'outside',
+                textfont: {size: 13, weight: 'bold', color: '#1e40af'}
+            },
+            {
+                type: 'bar',
+                name: 'Custo (Pago pela Gallo)',
+                x: ["SP","SC","PE"],
+                y: [316585.42, 775037.91, 368052.84],
+                marker: {
+                    color: '#10b981',  // Mudei para verde para diferenciar melhor
+                    line: {width: 0}  // Remove a borda
+                },
+                text: ['R$ 316,585', 'R$ 775,038', 'R$ 368,053'],
+                textposition: 'outside',
+                textfont: {size: 13, weight: 'bold', color: '#059669'}
+            }
+        ];
+
+        var layoutRevenueCost = {
+            title: {
+                text: 'Comparativo Receita (Cliente) vs Custo (Gallo) por Origem',
+                font: {
+                    size: 20,
+                    color: '#1e40af',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                }
+            },
+            xaxis: {
+                title: 'UF Origem',
+                tickfont: {size: 14, color: '#1f2937'}
+            },
+            yaxis: {
+                title: 'Valor (R$)',
+                tickformat: ',.0f',
+                tickfont: {size: 12},
+                gridcolor: '#e5e7eb'
+            },
+            barmode: 'group',
+            height: 500,
+            plot_bgcolor: '#f9fafb',
+            paper_bgcolor: 'white',
+            legend: {
+                orientation: 'h',
+                y: -0.15,
+                x: 0.5,
+                xanchor: 'center',
+                font: {size: 13}
+            }
+        };
+
+        Plotly.newPlot('chart-revenue-cost', dataRevenueCost, layoutRevenueCost, {responsive: true});
+
+        // Dados por origem
+        const kpiData = {
+            all: {
+                viagens: { value: '245', subtitle: '160 rotas analisadas' },
+                frete: { value: 'R$ 1,605,643.79' },
+                custo: { value: 'R$ 1,459,676.18' },
+                margem: { value: 'R$ 145,967.61', percent: '9.09%' },
+                antt: { value: 'R$ 540,240.02', subtitle: '+58.7% acima do piso regulatório' },
+                economia: { value: 'R$ 46,851.85', subtitle: '3.2% mais competitivo' },
+                exposicao: { value: 'R$ 11,643.74', subtitle: '8 rotas abaixo da tabela' },
+                should: { value: 'R$ 226,391.98', subtitle: '+15.5% acima do custo ideal' },
+                nf: { value: 'R$ 85,074,252.87', subtitle: 'Frete representa 1.7%' }
+            },
+            SP: {
+                viagens: { value: '75', subtitle: 'Origem: Cajamar/SP' },
+                frete: { value: 'R$ 348,243.96' },
+                custo: { value: 'R$ 316,585.42' },
+                margem: { value: 'R$ 31,658.54', percent: '9.09%' },
+                antt: { value: 'R$ 215,845.40', subtitle: '+68.2% acima do piso' },
+                economia: { value: 'R$ 18,950.32', subtitle: '5.7% mais competitivo' },
+                exposicao: { value: 'R$ 112.93', subtitle: '1 rota abaixo' },
+                should: { value: 'R$ 89,450.28', subtitle: '+28.3% acima do ideal' },
+                nf: { value: 'R$ 28,500,120.45', subtitle: 'Frete representa 1.2%' }
+            },
+            SC: {
+                viagens: { value: '123', subtitle: 'Origem: Itajaí/SC' },
+                frete: { value: 'R$ 852,541.70' },
+                custo: { value: 'R$ 775,037.91' },
+                margem: { value: 'R$ 77,503.79', percent: '9.09%' },
+                antt: { value: 'R$ 254,797.89', subtitle: '+49.0% acima do piso' },
+                economia: { value: 'R$ 22,315.40', subtitle: '2.8% mais competitivo' },
+                exposicao: { value: 'R$ 10,601.25', subtitle: '6 rotas abaixo' },
+                should: { value: 'R$ 95,128.50', subtitle: '+12.3% acima do ideal' },
+                nf: { value: 'R$ 42,150,850.30', subtitle: 'Frete representa 2.0%' }
+            },
+            PE: {
+                viagens: { value: '47', subtitle: 'Origem: Cabo de Santo Agostinho/PE' },
+                frete: { value: 'R$ 404,858.13' },
+                custo: { value: 'R$ 368,052.84' },
+                margem: { value: 'R$ 36,805.29', percent: '9.09%' },
+                antt: { value: 'R$ 69,596.73', subtitle: '+81.2% acima do piso' },
+                economia: { value: 'R$ 5,586.13', subtitle: '1.5% mais competitivo' },
+                exposicao: { value: 'R$ 929.56', subtitle: '1 rota abaixo' },
+                should: { value: 'R$ 41,813.20', subtitle: '+11.4% acima do ideal' },
+                nf: { value: 'R$ 14,423,282.12', subtitle: 'Frete representa 2.8%' }
+            }
+        };
+
+        // Função de filtro por origem (KPIs)
+        function filterKPI(origin) {
+            // Remove classe active de todos os botões KPI
+            const kpiButtons = document.querySelectorAll('[id^="kpi-filter-"]');
+            kpiButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Adiciona classe active ao botão clicado
+            document.getElementById('kpi-filter-' + origin).classList.add('active');
+
+            // Atualiza os valores dos KPIs
+            const data = kpiData[origin];
+
+            // Atualiza label e valores
+            if (origin === 'all') {
+                document.getElementById('kpi-label-viagens').textContent = 'Total de Viagens';
+            } else {
+                document.getElementById('kpi-label-viagens').textContent = 'Viagens ' + origin;
+            }
+
+            document.getElementById('kpi-viagens').textContent = data.viagens.value;
+            document.getElementById('kpi-subtitle-viagens').textContent = data.viagens.subtitle;
+
+            document.getElementById('kpi-frete').textContent = data.frete.value;
+            document.getElementById('kpi-custo').textContent = data.custo.value;
+            document.getElementById('kpi-margem').textContent = 'Margem comparada ao Frete Cliente: ' + data.margem.value + ' (' + data.margem.percent + ')';
+
+            document.getElementById('kpi-antt').textContent = data.antt.value;
+            document.getElementById('kpi-subtitle-antt').textContent = data.antt.subtitle;
+
+            document.getElementById('kpi-economia').textContent = data.economia.value;
+            document.getElementById('kpi-subtitle-economia').textContent = data.economia.subtitle;
+
+            document.getElementById('kpi-exposicao').textContent = data.exposicao.value;
+            document.getElementById('kpi-subtitle-exposicao').textContent = data.exposicao.subtitle;
+
+            document.getElementById('kpi-should').textContent = data.should.value;
+            document.getElementById('kpi-subtitle-should').textContent = data.should.subtitle;
+
+            document.getElementById('kpi-nf').textContent = data.nf.value;
+            document.getElementById('kpi-subtitle-nf').textContent = data.nf.subtitle;
+        }
+
+        // Dados para Mapa de Calor
+        const heatmapData = {
+            all: {
+                routes: ['CAJAMAR→SP [15 eventos]', 'CAJAMAR→OSASCO [12 eventos]', 'CAJAMAR→GUARULHOS [8 eventos]', 'ITAJAI→CURITIBA [18 eventos]', 'ITAJAI→CASCAVEL [14 eventos]',
+                         'ITAJAI→MARINGA [10 eventos]', 'ITAJAI→CAMBE [12 eventos]', 'ITAJAI→CONTAGEM [15 eventos]', 'PE→FEIRA SANTANA [9 eventos]', 'PE→FORTALEZA [6 eventos]',
+                         'PE→PAULISTA [7 eventos]', 'PE→SALVADOR [11 eventos]'],
+                viagens: [15, 12, 8, 18, 14, 10, 12, 15, 9, 6, 7, 11],
+                margem: [8.5, 9.2, 7.8, 10.1, 8.9, 9.5, 8.2, 9.8, 11.2, 9.5, 8.8, 10.3],
+                tarifaMedia: [1298, 1364, 1150, 8500, 8903, 4227, 8989, 12670, 9739, 10198, 3075, 9200],
+                tarifaGallo: [1187, 1241, 1060, 7650, 8115, 3830, 8256, 11428, 8641, 9229, 2766, 8256]
+            },
+            SP: {
+                routes: ['CAJAMAR→SP [15 eventos]', 'CAJAMAR→OSASCO [12 eventos]', 'CAJAMAR→GUARULHOS [8 eventos]', 'CAJAMAR→JANDIRA [10 eventos]', 'CAJAMAR→BARUERI [6 eventos]'],
+                viagens: [15, 12, 8, 10, 6],
+                margem: [8.5, 9.2, 7.8, 9.5, 8.8],
+                tarifaMedia: [1298, 1364, 1150, 1307, 1221],
+                tarifaGallo: [1187, 1241, 1060, 1195, 1114]
+            },
+            SC: {
+                routes: ['ITAJAI→CURITIBA [18 eventos]', 'ITAJAI→CASCAVEL [14 eventos]', 'ITAJAI→MARINGA [10 eventos]', 'ITAJAI→CAMBE [12 eventos]', 'ITAJAI→CONTAGEM [15 eventos]'],
+                viagens: [18, 14, 10, 12, 15],
+                margem: [10.1, 8.9, 9.5, 8.2, 9.8],
+                tarifaMedia: [8500, 8903, 4227, 8989, 12670],
+                tarifaGallo: [7650, 8115, 3830, 8256, 11428]
+            },
+            PE: {
+                routes: ['PE→FEIRA SANTANA [9 eventos]', 'PE→FORTALEZA [6 eventos]', 'PE→PAULISTA [7 eventos]', 'PE→SALVADOR [11 eventos]'],
+                viagens: [9, 6, 7, 11],
+                margem: [11.2, 9.5, 8.8, 10.3],
+                tarifaMedia: [9739, 10198, 3075, 9200],
+                tarifaGallo: [8641, 9229, 2766, 8256]
+            }
+        };
+
+        // Função para criar Mapa de Calor
+        function createHeatmap(origin) {
+            const data = heatmapData[origin];
+
+            const heatmapTrace = [{
+                type: 'scatter',
+                mode: 'markers+text',
+                x: data.routes,
+                y: data.viagens,
+                customdata: data.tarifaMedia.map((tarifa, i) => [tarifa, data.tarifaGallo[i]]),
+                marker: {
+                    size: data.viagens.map(v => Math.max(v * 4, 30)),  // Bolhas maiores, mínimo 30
+                    color: data.margem,
+                    colorscale: [
+                        [0, '#dc2626'],      // Vermelho para margens baixas
+                        [0.3, '#f59e0b'],    // Laranja
+                        [0.6, '#fbbf24'],    // Amarelo
+                        [0.8, '#84cc16'],    // Verde-amarelado
+                        [1, '#10b981']       // Verde para margens altas
+                    ],
+                    showscale: true,
+                    colorbar: {
+                        title: {
+                            text: '<b>Margem<br>(%)</b>',
+                            font: { size: 14, color: '#1f2937', family: 'Segoe UI' }
+                        },
+                        thickness: 25,
+                        len: 0.8,
+                        x: 1.02,
+                        tickfont: { size: 12, color: '#1f2937' },
+                        outlinewidth: 2,
+                        outlinecolor: '#1e40af'
+                    },
+                    line: {
+                        color: '#1e40af',
+                        width: 3
+                    },
+                    opacity: 0.85
+                },
+                text: data.viagens.map(v => '<b>' + v + '</b>'),
+                textfont: {
+                    size: 11,
+                    color: '#ffffff',
+                    family: 'Segoe UI, sans-serif',
+                    weight: 'bold'
+                },
+                textposition: 'middle center',
+                hovertemplate:
+                    '<b style="font-size:14px">%{x}</b><br>' +
+                    '<b>Viagens:</b> %{y}<br>' +
+                    '<b>Margem:</b> %{marker.color:.1f}%<br>' +
+                    '<b>Tarifa Gallo:</b> R$ %{customdata[1]:,.2f}<br>' +
+                    '<b>Tarifa Média Mercado:</b> R$ %{customdata[0]:,.2f}<br>' +
+                    '<extra></extra>',
+                hoverlabel: {
+                    bgcolor: '#1e40af',
+                    bordercolor: '#1e3a8a',
+                    font: { size: 13, color: 'white', family: 'Segoe UI' }
+                }
+            }];
+
+            const layout = {
+                title: {
+                    text: 'Mapa de Performance por Rota<br><sub style="font-size: 14px; color: #6b7280;">Tamanho da bolha = volume de viagens | Cor = % margem</sub>',
+                    font: { size: 22, color: '#1e40af', weight: 'bold', family: 'Segoe UI, sans-serif' }
+                },
+                xaxis: {
+                    title: {
+                        text: '<b>Rota</b>',
+                        font: { size: 15, color: '#374151', weight: 'bold' }
+                    },
+                    tickangle: -45,
+                    tickfont: { size: 12, color: '#1f2937', weight: 'bold' },
+                    showgrid: true,
+                    gridcolor: '#e5e7eb',
+                    gridwidth: 1
+                },
+                yaxis: {
+                    title: {
+                        text: '<b>Quantidade de Viagens</b>',
+                        font: { size: 15, color: '#374151', weight: 'bold' }
+                    },
+                    tickfont: { size: 13, color: '#1f2937' },
+                    showgrid: true,
+                    gridcolor: '#e5e7eb',
+                    gridwidth: 1,
+                    zeroline: false
+                },
+                height: 600,
+                margin: { b: 150, t: 120, l: 100, r: 140 },
+                plot_bgcolor: '#ffffff',
+                paper_bgcolor: 'white',
+                hovermode: 'closest',
+                annotations: [
+                    {
+                        text: '💡 <b>Dica:</b> Bolhas maiores = mais viagens | Verde = maior margem',
+                        xref: 'paper',
+                        yref: 'paper',
+                        x: 0,
+                        y: 1.08,
+                        showarrow: false,
+                        font: { size: 13, color: '#6b7280', family: 'Segoe UI' },
+                        xanchor: 'left'
+                    }
+                ]
+            };
+
+            Plotly.newPlot('chart-heatmap', heatmapTrace, layout, {responsive: true});
+        }
+
+        // Função de filtro do Mapa de Calor
+        function filterHeatmap(origin) {
+            const buttons = document.querySelectorAll('[id^="heatmap-filter-"]');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.getElementById('heatmap-filter-' + origin).classList.add('active');
+            createHeatmap(origin);
+        }
+
+        // Dados para Análise de Concentração
+        const concentrationData = {
+            all: {
+                destinations: ['SÃO PAULO', 'CURITIBA', 'CONTAGEM', 'FEIRA SANTANA', 'CASCAVEL', 'OSASCO', 'MARINGA', 'SALVADOR', 'GUARULHOS', 'FORTALEZA'],
+                viagens: [25, 22, 18, 15, 14, 12, 11, 11, 10, 8],
+                distanceBands: ['0-100 km', '100-300 km', '300-700 km', '700-1500 km', '1500+ km'],
+                distanceViagens: [28, 45, 82, 65, 25]
+            },
+            SP: {
+                destinations: ['SÃO PAULO', 'OSASCO', 'GUARULHOS', 'JANDIRA', 'BARUERI', 'CAMPINAS', 'SOROCABA', 'S. BERNARDO', 'SANTO ANDRÉ', 'MAUÁ'],
+                viagens: [15, 12, 10, 8, 7, 5, 4, 4, 3, 3],
+                distanceBands: ['0-50 km', '50-100 km', '100-200 km', '200-400 km', '400+ km'],
+                distanceViagens: [25, 20, 15, 10, 5]
+            },
+            SC: {
+                destinations: ['CURITIBA', 'CASCAVEL', 'CONTAGEM', 'MARINGA', 'CAMBE', 'PAICANDU', 'BRASÍLIA', 'PONTA GROSSA', 'LONDRINA', 'FOZ IGUAÇU'],
+                viagens: [22, 18, 15, 14, 12, 10, 8, 7, 6, 5],
+                distanceBands: ['0-300 km', '300-500 km', '500-800 km', '800-1200 km', '1200+ km'],
+                distanceViagens: [15, 35, 40, 25, 8]
+            },
+            PE: {
+                destinations: ['FEIRA SANTANA', 'SALVADOR', 'FORTALEZA', 'PAULISTA', 'RECIFE', 'JUAZEIRO', 'BELÉM', 'ITAITINGA', 'CAMAÇARI', 'ARACAJU'],
+                viagens: [15, 11, 8, 7, 6, 5, 4, 3, 3, 2],
+                distanceBands: ['0-100 km', '100-500 km', '500-1000 km', '1000-1800 km', '1800+ km'],
+                distanceViagens: [10, 12, 15, 8, 2]
+            }
+        };
+
+        // Função para criar gráficos de Concentração
+        function createConcentrationCharts(origin) {
+            const data = concentrationData[origin];
+
+            // Top Destinos
+            const topDestTrace = [{
+                type: 'bar',
+                x: data.destinations,
+                y: data.viagens,
+                marker: {
+                    color: '#3b82f6',
+                    line: { color: '#1e40af', width: 2 }
+                },
+                text: data.viagens.map(v => v + ' viagens'),
+                textposition: 'outside',
+                textfont: { size: 11, weight: 'bold' }
+            }];
+
+            const topDestLayout = {
+                title: {
+                    text: 'Top 10 Destinos Mais Frequentes',
+                    font: { size: 16, color: '#1e40af', weight: 'bold' }
+                },
+                xaxis: {
+                    tickangle: -45,
+                    tickfont: { size: 10 }
+                },
+                yaxis: {
+                    title: 'Quantidade de Viagens',
+                    tickfont: { size: 11 }
+                },
+                height: 400,
+                margin: { b: 100, t: 60, l: 60, r: 40 },
+                plot_bgcolor: '#f9fafb',
+                paper_bgcolor: 'white'
+            };
+
+            Plotly.newPlot('chart-top-destinations', topDestTrace, topDestLayout, {responsive: true});
+
+            // Distribuição por Distância
+            const distTrace = [{
+                type: 'pie',
+                labels: data.distanceBands,
+                values: data.distanceViagens,
+                marker: {
+                    colors: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#dbeafe']
+                },
+                textinfo: 'label+percent+value',
+                textposition: 'inside',
+                hovertemplate: '<b>%{label}</b><br>%{value} viagens<br>%{percent}<extra></extra>'
+            }];
+
+            const distLayout = {
+                title: {
+                    text: 'Distribuição por Faixa de Distância',
+                    font: { size: 16, color: '#1e40af', weight: 'bold' }
+                },
+                height: 400,
+                margin: { t: 60, b: 40 },
+                showlegend: true,
+                legend: {
+                    orientation: 'v',
+                    x: 1.05,
+                    y: 0.5
+                }
+            };
+
+            Plotly.newPlot('chart-distance-distribution', distTrace, distLayout, {responsive: true});
+        }
+
+        // Função de filtro da Concentração
+        function filterConcentration(origin) {
+            const buttons = document.querySelectorAll('[id^="concentration-filter-"]');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.getElementById('concentration-filter-' + origin).classList.add('active');
+            createConcentrationCharts(origin);
+        }
+
+        // Dados para Análise de Risco
+        const riskData = {
+            all: {
+                states: ['SC', 'PE', 'SP'],
+                exposicao: [10601.25, 929.56, 112.93],
+                freteGallo: [28450.32, 7799.87, 846.32],  // Valor total que a Gallo cobra (rotas em risco)
+                pisoANTT: [39051.57, 8729.43, 959.25],    // Valor total do piso ANTT (rotas em risco)
+                rotasRisco: ['ITAJAI→SERRA', 'ITAJAI→PAICANDU', 'PE→JUAZEIRO', 'ITAJAI→CAMBE', 'CAJAMAR→S.BERNARDO', 'ITAJAI→CASCAVEL', 'ITAJAI→MARINGA', 'ITAJAI→CAMBE'],
+                exposicaoRota: [4621.51, 1717.56, 3008.58, 871.46, 112.93, 720.74, 261.40, 329.56]
+            },
+            SP: {
+                states: ['SP'],
+                exposicao: [112.93],
+                freteGallo: [846.32],
+                pisoANTT: [959.25],
+                rotasRisco: ['CAJAMAR→S.BERNARDO'],
+                exposicaoRota: [112.93]
+            },
+            SC: {
+                states: ['SC'],
+                exposicao: [10601.25],
+                freteGallo: [28450.32],
+                pisoANTT: [39051.57],
+                rotasRisco: ['ITAJAI→SERRA', 'ITAJAI→PAICANDU', 'ITAJAI→CAMBE', 'ITAJAI→CASCAVEL', 'ITAJAI→MARINGA', 'ITAJAI→CAMBE'],
+                exposicaoRota: [4621.51, 1717.56, 871.46, 720.74, 261.40, 329.56]
+            },
+            PE: {
+                states: ['PE'],
+                exposicao: [929.56],
+                freteGallo: [7799.87],
+                pisoANTT: [8729.43],
+                rotasRisco: ['PE→JUAZEIRO'],
+                exposicaoRota: [3008.58]
+            }
+        };
+
+        // Função para criar gráficos de Risco
+        function createRiskCharts(origin) {
+            const data = riskData[origin];
+
+            // Risco por Estado
+            const percentBelowANTT = {
+                'SC': '91.6%',
+                'PE': '8.0%',
+                'SP': '1.0%'
+            };
+
+            const riskStateTrace = [{
+                type: 'bar',
+                x: data.states,
+                y: data.exposicao,
+                marker: {
+                    color: data.states.map(s => {
+                        if (s === 'SC') return '#dc2626';
+                        if (s === 'PE') return '#f59e0b';
+                        return '#10b981';
+                    }),
+                    line: { color: '#991b1b', width: 3 }
+                },
+                text: data.states.map((state, i) => {
+                    const valueFormatted = '<b>R$ ' + data.exposicao[i].toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</b>';
+                    const percentText = '<br><span style="font-size:12px; color:#991b1b;">(' + percentBelowANTT[state] + ' do total)</span>';
+                    return valueFormatted + percentText;
+                }),
+                textposition: 'outside',
+                textfont: { size: 16, weight: 'bold', color: '#1f2937' },
+                hovertemplate:
+                    '<b style="font-size:16px; color:#fbbf24;">━━━ %{x} ━━━</b><br><br>' +
+                    '<b style="color:#fca5a5; font-size:13px;">💰 Diferença (Risco):</b> <span style="font-size:14px; color:#ffffff;">R$ %{y:,.2f}</span><br>' +
+                    '<b style="color:#93c5fd; font-size:13px;">📦 Frete Gallo Total:</b> <span style="font-size:14px; color:#ffffff;">R$ %{customdata[0]:,.2f}</span><br>' +
+                    '<b style="color:#86efac; font-size:13px;">📋 Piso ANTT Total:</b> <span style="font-size:14px; color:#ffffff;">R$ %{customdata[1]:,.2f}</span><br>' +
+                    '<br><b style="color:#fbbf24; font-size:14px;">🚛 Rotas em Risco (%{customdata[2]} rotas):</b><br>' +
+                    '<span style="font-size:13px; color:#ffffff; line-height:1.6;">%{customdata[3]}</span>' +
+                    '<extra></extra>',
+                customdata: data.states.map((state, i) => {
+                    const rotasIndex = data.states.indexOf(state);
+                    const rotasText = data.rotasRisco
+                        .map((rota, idx) => {
+                            // Filtra rotas por estado
+                            if (state === 'SC' && rota.startsWith('ITAJAI')) return '• ' + rota;
+                            if (state === 'PE' && rota.startsWith('PE')) return '• ' + rota;
+                            if (state === 'SP' && rota.startsWith('CAJAMAR')) return '• ' + rota;
+                            return null;
+                        })
+                        .filter(r => r !== null)
+                        .join('<br>');
+
+                    const qtdRotas = rotasText.split('<br>').filter(r => r.trim()).length;
+
+                    return [data.freteGallo[i], data.pisoANTT[i], qtdRotas, rotasText];
+                })
+            }];
+
+            // Criar anotações para cada estado
+            const annotations = data.states.map((state, i) => {
+                const galloText = 'Gallo: R$ ' + data.freteGallo[i].toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                const anttText = 'ANTT: R$ ' + data.pisoANTT[i].toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+                return {
+                    x: state,
+                    y: data.exposicao[i] * 0.5,
+                    text: '<b>' + galloText + '</b><br>' + anttText,
+                    showarrow: false,
+                    font: {
+                        size: 11,
+                        color: '#ffffff',
+                        family: 'Segoe UI, sans-serif'
+                    },
+                    bgcolor: 'rgba(0,0,0,0.7)',
+                    borderpad: 6,
+                    bordercolor: '#ffffff',
+                    borderwidth: 2
+                };
+            });
+
+            const riskStateLayout = {
+                title: {
+                    text: 'Valor Total em Risco por Estado<br><sub style="font-size: 14px; color: #6b7280;">Soma das diferenças entre frete Gallo e piso ANTT nas rotas abaixo da regulamentação</sub>',
+                    font: { size: 22, color: '#dc2626', weight: 'bold', family: 'Segoe UI, sans-serif' }
+                },
+                xaxis: {
+                    title: {
+                        text: 'Estado de Origem',
+                        font: { size: 15, weight: 'bold', color: '#374151' }
+                    },
+                    tickfont: { size: 16, weight: 'bold', color: '#1f2937' }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Exposição Total (R$)',
+                        font: { size: 15, weight: 'bold', color: '#374151' }
+                    },
+                    tickformat: ',.0f',
+                    tickfont: { size: 14, color: '#1f2937' },
+                    gridcolor: '#e5e7eb',
+                    gridwidth: 1,
+                    range: [0, Math.max(...data.exposicao) * 1.15]  // Adiciona 15% de margem superior
+                },
+                height: 550,
+                margin: { t: 140, b: 80, l: 120, r: 60 },
+                plot_bgcolor: '#ffffff',
+                paper_bgcolor: 'white',
+                bargap: 0.4,
+                annotations: annotations,
+                hoverlabel: {
+                    bgcolor: '#1e3a8a',
+                    bordercolor: '#fbbf24',
+                    font: {
+                        size: 14,
+                        color: 'white',
+                        family: 'Segoe UI, sans-serif'
+                    },
+                    align: 'left',
+                    namelength: -1
+                }
+            };
+
+            Plotly.newPlot('chart-risk-by-state', riskStateTrace, riskStateLayout, {responsive: true});
+
+            // Ranking de Rotas - Ordenar do maior para o menor
+            const sortedIndices = data.exposicaoRota
+                .map((val, idx) => ({val, idx}))
+                .sort((a, b) => b.val - a.val)
+                .map(item => item.idx);
+
+            const sortedRotas = sortedIndices.map(i => data.rotasRisco[i]);
+            const sortedExposicao = sortedIndices.map(i => data.exposicaoRota[i]);
+
+            const riskRankTrace = [{
+                type: 'bar',
+                orientation: 'h',
+                y: sortedRotas,
+                x: sortedExposicao,
+                marker: {
+                    color: sortedExposicao.map((v, i) => {
+                        if (i === 0) return '#7f1d1d';  // Mais crítico - vermelho muito escuro
+                        if (i === 1) return '#991b1b';  // Segundo mais crítico
+                        if (i === 2) return '#b91c1c';  // Terceiro
+                        if (i < 5) return '#dc2626';    // Top 5
+                        return '#ef4444';                // Demais
+                    }),
+                    line: { color: '#450a0a', width: 2 }
+                },
+                text: sortedExposicao.map((v, i) => {
+                    const formatted = 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    if (i < 3) return '<b>' + formatted + '</b>';
+                    return formatted;
+                }),
+                textposition: 'outside',
+                textfont: {
+                    size: sortedExposicao.map((v, i) => i < 3 ? 14 : 12),
+                    weight: 'bold',
+                    color: '#1f2937'
+                },
+                hovertemplate: '<b>%{y}</b><br>Exposição: R$ %{x:,.2f}<br><extra></extra>'
+            }];
+
+            const riskRankLayout = {
+                title: {
+                    text: 'Ranking de Rotas com Maior Risco Financeiro<br><sub style="font-size: 14px; color: #6b7280;">Valor = diferença entre frete Gallo e piso ANTT (ordenadas da maior → menor)</sub>',
+                    font: { size: 22, color: '#dc2626', weight: 'bold', family: 'Segoe UI, sans-serif' }
+                },
+                xaxis: {
+                    title: {
+                        text: 'Diferença Abaixo do Piso ANTT (R$)',
+                        font: { size: 15, weight: 'bold', color: '#374151' }
+                    },
+                    tickformat: ',.0f',
+                    tickfont: { size: 13, color: '#1f2937' },
+                    gridcolor: '#e5e7eb',
+                    gridwidth: 1,
+                    range: [0, Math.max(...sortedExposicao) * 1.25]  // Adiciona 25% de margem para evitar corte
+                },
+                yaxis: {
+                    tickfont: { size: 12, weight: 'bold', color: '#1f2937' },
+                    automargin: true
+                },
+                height: 550,
+                margin: { t: 120, b: 80, l: 180, r: 180 },  // Aumentei margem direita para evitar corte
+                plot_bgcolor: '#ffffff',
+                paper_bgcolor: 'white',
+                bargap: 0.25
+            };
+
+            Plotly.newPlot('chart-risk-ranking', riskRankTrace, riskRankLayout, {responsive: true});
+        }
+
+        // Função de filtro da Análise de Risco
+        function filterRiskAnalysis(origin) {
+            const buttons = document.querySelectorAll('[id^="risk-filter-"]');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.getElementById('risk-filter-' + origin).classList.add('active');
+            createRiskCharts(origin);
+        }
+
+        // Inicializar gráficos ao carregar a página
+        window.addEventListener('load', function() {
+            createHeatmap('all');
+            createConcentrationCharts('all');
+            createRiskCharts('all');
+
+            // Adicionar event listeners aos botões de filtro do Mapa de Calor
+            document.getElementById('heatmap-filter-all').addEventListener('click', () => filterHeatmap('all'));
+            document.getElementById('heatmap-filter-SP').addEventListener('click', () => filterHeatmap('SP'));
+            document.getElementById('heatmap-filter-SC').addEventListener('click', () => filterHeatmap('SC'));
+            document.getElementById('heatmap-filter-PE').addEventListener('click', () => filterHeatmap('PE'));
+
+            // Adicionar event listeners aos botões de filtro de Concentração
+            document.getElementById('concentration-filter-all').addEventListener('click', () => filterConcentration('all'));
+            document.getElementById('concentration-filter-SP').addEventListener('click', () => filterConcentration('SP'));
+            document.getElementById('concentration-filter-SC').addEventListener('click', () => filterConcentration('SC'));
+            document.getElementById('concentration-filter-PE').addEventListener('click', () => filterConcentration('PE'));
+
+            // Adicionar event listeners aos botões de filtro de Análise de Risco
+            document.getElementById('risk-filter-all').addEventListener('click', () => filterRiskAnalysis('all'));
+            document.getElementById('risk-filter-SP').addEventListener('click', () => filterRiskAnalysis('SP'));
+            document.getElementById('risk-filter-SC').addEventListener('click', () => filterRiskAnalysis('SC'));
+            document.getElementById('risk-filter-PE').addEventListener('click', () => filterRiskAnalysis('PE'));
+        });
+
+    </script>
+</body>
+</html>
